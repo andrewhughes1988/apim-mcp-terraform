@@ -33,16 +33,26 @@ output "mcp_server_url" {
   description = "HTTPS endpoint URL of the APIM MCP server."
 }
 
+output "prm_api_path" {
+  value       = local.prm_api_path
+  description = "APIM URL suffix for the RFC 9728 PRM discovery API."
+}
+
 output "prm_discovery_url" {
   value       = local.prm_discovery_url
   description = "HTTPS URL of the RFC 9728 Protected Resource Metadata discovery endpoint."
+}
+
+output "mcp_tools" {
+  value       = local.mcp_tools
+  description = "MCP tools decoded from the OpenAPI specification."
 }
 
 output "copilot_cli_mcp_config" {
   description = "Ready-to-paste JSON configuration for ~/.copilot/mcp-config.json."
   value = jsonencode({
     mcpServers = {
-      apim-test-inventory = {
+      (var.mcp_server_name) = {
         type              = "http"
         url               = local.mcp_server_url
         oauthClientId     = azuread_application.mcp_client.client_id
@@ -59,9 +69,23 @@ output "vscode_mcp_config" {
   description = "Ready-to-paste JSON configuration for .vscode/mcp.json."
   value = jsonencode({
     servers = {
-      apim-test-inventory = {
+      (var.mcp_server_name) = {
         type = "http"
         url  = local.mcp_server_url
+      }
+    }
+  })
+}
+
+output "antigravity_mcp_config" {
+  description = "Ready-to-paste JSON configuration for ~/.gemini/config/mcp_config.json."
+  value = jsonencode({
+    mcpServers = {
+      (var.mcp_server_name) = {
+        url = local.mcp_server_url
+        oauth = {
+          clientId = azuread_application.mcp_client.client_id
+        }
       }
     }
   })

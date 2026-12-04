@@ -1,14 +1,14 @@
 resource "azurerm_api_management_api" "prm" {
-  name                  = var.prm_api_name
+  name                  = local.prm_api_name
   resource_group_name   = data.azurerm_api_management.existing.resource_group_name
   api_management_name   = data.azurerm_api_management.existing.name
   revision              = "1"
-  display_name          = var.prm_api_display_name
-  path                  = var.prm_api_path
+  display_name          = local.prm_api_display_name
+  path                  = local.prm_api_path
   protocols             = ["https"]
   subscription_required = false
 
-  depends_on = [azurerm_api_management_api.inventory]
+  depends_on = [azurerm_api_management_api.rest_api]
 }
 
 resource "azurerm_api_management_api_operation" "prm_get" {
@@ -26,7 +26,7 @@ resource "azurerm_api_management_api_operation" "prm_get" {
 }
 
 resource "azurerm_api_management_api_operation" "prm_get_mcp" {
-  count = var.prm_api_path != "" ? 1 : 0
+  count = local.prm_api_path != "" ? 1 : 0
 
   operation_id        = "get-oauth-protected-resource-mcp"
   api_name            = azurerm_api_management_api.prm.name
@@ -56,16 +56,16 @@ resource "azurerm_api_management_api_policy" "prm" {
 resource "azurerm_api_management_api" "as_rfc8414" {
   count = var.enable_pkce_metadata_shim ? 1 : 0
 
-  name                  = "${var.prm_api_name}-as-rfc8414"
+  name                  = "${local.prm_api_name}-as-rfc8414"
   resource_group_name   = data.azurerm_api_management.existing.resource_group_name
   api_management_name   = data.azurerm_api_management.existing.name
   revision              = "1"
-  display_name          = "${var.prm_api_display_name} AS Metadata (RFC 8414)"
+  display_name          = "${local.prm_api_display_name} AS Metadata (RFC 8414)"
   path                  = ".well-known/oauth-authorization-server/${local.auth_server_path}"
   protocols             = ["https"]
   subscription_required = false
 
-  depends_on = [azurerm_api_management_api.inventory]
+  depends_on = [azurerm_api_management_api.rest_api]
 }
 
 resource "azurerm_api_management_api_operation" "as_rfc8414_get" {
@@ -101,16 +101,16 @@ resource "azurerm_api_management_api_policy" "as_rfc8414" {
 resource "azurerm_api_management_api" "as_path" {
   count = var.enable_pkce_metadata_shim ? 1 : 0
 
-  name                  = "${var.prm_api_name}-as-path"
+  name                  = "${local.prm_api_name}-as-path"
   resource_group_name   = data.azurerm_api_management.existing.resource_group_name
   api_management_name   = data.azurerm_api_management.existing.name
   revision              = "1"
-  display_name          = "${var.prm_api_display_name} AS Metadata (Path)"
+  display_name          = "${local.prm_api_display_name} AS Metadata (Path)"
   path                  = local.auth_server_path
   protocols             = ["https"]
   subscription_required = false
 
-  depends_on = [azurerm_api_management_api.inventory]
+  depends_on = [azurerm_api_management_api.rest_api]
 }
 
 resource "azurerm_api_management_api_operation" "as_path_oauth" {

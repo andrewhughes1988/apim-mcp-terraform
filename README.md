@@ -8,12 +8,12 @@ Terraform configuration implementing [apim_mcp_server_with_entra_id_oauth_2_1_se
   - MCP API app registration (`requested_access_token_version = 2`), Application ID URI, Service Principal, and delegated scope (`MCP.Access`).
   - Custom Public Client app registration with loopback, VS Code, and Antigravity (`https://antigravity.google/oauth-callback`) redirect URIs (`fallback_public_client_enabled = false`).
   - Pre-authorizations on the MCP API for the custom public client, VS Code (`aebc6443-996d-45c2-90f0-388ff96faa56`), and Azure CLI (`04b07795-8ddb-461a-bbee-02f9e1bf7b46`).
-- **Mock Inventory REST API (`rest_api.tf`, `openapi/inventory-api.json`)**:
-  - Imports an OpenAPI 3.0.3 inventory API under `api_url_suffix` (`inventory`) with `<mock-response>` policies returning example JSON payloads.
-- **APIM MCP Server (`mcp.tf`)**:
-  - Exposes the 4 REST operations as MCP tools (`Microsoft.ApiManagement/service/apis@2025-09-01-preview` and `.../tools`) at `/<mcp_server_path>/mcp` with `<validate-azure-ad-token>` and `401 WWW-Authenticate` challenge policy.
-- **RFC 9728 PRM Discovery (`prm.tf`)**:
-  - Unauthenticated root API serving `GET /.well-known/oauth-protected-resource`, or a path-scoped RFC 9728 §3.1 API when `prm_api_path` is set (for sharing an APIM instance that already has a root PRM API).
+- **REST API from OpenAPI (`rest_api.tf`, `locals.tf`)**:
+  - Imports any OpenAPI 3.x specification (`openapi_spec_path`, supporting JSON and YAML) under `api_url_suffix`. Defaults to `openapi/inventory-api.json` with `policies/rest-api-mock.xml`, and can be pointed at a real `backend_service_url` (or `servers[0].url` from the spec) with a custom `rest_api_policy_path` (or `null` for pass-through).
+- **APIM MCP Server (`mcp.tf`, `locals.tf`)**:
+  - Dynamically decodes all operations from the OpenAPI spec's `paths` (with optional `mcp_include_operations` / `mcp_exclude_operations` filters) and exposes them as MCP tools (`Microsoft.ApiManagement/service/apis@2025-09-01-preview` and `.../tools`) at `/<mcp_server_path>/mcp` with `<validate-azure-ad-token>` and `401 WWW-Authenticate` challenge policy.
+- **Per-MCP RFC 9728 PRM Discovery (`prm.tf`)**:
+  - By default, provisions a path-scoped RFC 9728 §3.1 PRM API per MCP server at `/.well-known/oauth-protected-resource/<mcp_server_path>/mcp` (named `<mcp_server_name>-prm`), allowing multiple MCP servers to coexist on the same APIM instance without path collisions. Set `prm_api_path = ""` to host at root `/.well-known/oauth-protected-resource`.
 - **Optional Antigravity Compatibility Shim (`enable_pkce_metadata_shim`, `prm.tf`)**:
   - When `enable_pkce_metadata_shim = true`, APIM hosts an RFC 8414 Authorization Server Metadata endpoint advertising `"code_challenge_methods_supported": ["S256"]` plus `/authorize` and `/token` proxies that strip RFC 8707 `resource=` parameters before forwarding to Microsoft Entra ID.
   - Tradeoff: works with Antigravity and GitHub Copilot CLI, but breaks VS Code's automatic `login.microsoftonline.com` detection.
@@ -28,25 +28,15 @@ Terraform configuration implementing [apim_mcp_server_with_entra_id_oauth_2_1_se
    terraform plan
    terraform apply
    ```
-4. Print ready-to-paste client configs:
+4. Print ready-to-paste client configs and decoded MCP tools:
    ```bash
    terraform output -raw copilot_cli_mcp_config
    terraform output -raw vscode_mcp_config
+   terraform output -raw antigravity_mcp_config
+   terraform output mcp_tools
    ```
 5. **Google Antigravity** (`~/.gemini/config/mcp_config.json`):
-   ```json
-   {
-     "mcpServers": {
-       "apim-test-inventory": {
-         "url": "<mcp_server_url>",
-         "oauth": {
-           "clientId": "<client_app_id>"
-         }
-       }
-     }
-   }
-   ```
-   Open **Customizations > Installed > MCP Servers** in the Antigravity desktop app, click **Authenticate** next to the server, complete the browser sign-in, and paste the authorization code back into Antigravity.
+   Paste the output of `terraform output -raw antigravity_mcp_config`, then open **Customizations > Installed > MCP Servers** in the Antigravity desktop app, click **Authenticate** next to the server, complete the browser sign-in, and paste the authorization code back into Antigravity.
 
 ## Verification
 

@@ -33,6 +33,51 @@ variable "client_app_display_name" {
   description = "Display name for the Entra ID custom public client app registration."
 }
 
+variable "openapi_spec_path" {
+  type        = string
+  default     = "openapi/inventory-api.json"
+  description = "Path to the OpenAPI 3.x specification file (JSON or YAML), relative to the module or absolute."
+}
+
+variable "backend_service_url" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Backend service URL for the underlying REST API. When null, falls back to servers[0].url in the OpenAPI spec."
+}
+
+variable "rest_api_policy_path" {
+  type        = string
+  default     = "policies/rest-api-mock.xml"
+  nullable    = true
+  description = "Path to an APIM XML policy file for the underlying REST API, relative to the module or absolute. Set to null for pass-through without a custom REST API policy."
+}
+
+variable "mcp_include_operations" {
+  type        = list(string)
+  default     = []
+  description = "Optional list of OpenAPI operationIds to expose as MCP tools. When empty, all operations in the spec are exposed."
+}
+
+variable "mcp_exclude_operations" {
+  type        = list(string)
+  default     = []
+  description = "Optional list of OpenAPI operationIds to exclude from MCP tools."
+}
+
+variable "public_client_redirect_uris" {
+  type = list(string)
+  default = [
+    "http://localhost/callback",
+    "http://localhost",
+    "http://127.0.0.1",
+    "http://127.0.0.1/",
+    "https://vscode.dev/redirect",
+    "https://antigravity.google/oauth-callback",
+  ]
+  description = "Redirect URIs registered on the Entra ID custom public client application."
+}
+
 variable "rest_api_name" {
   type        = string
   default     = "test-inventory-api"
@@ -81,23 +126,26 @@ variable "mcp_server_path" {
 
 variable "prm_api_name" {
   type        = string
-  default     = "oauth-prm-discovery"
-  description = "APIM resource name for the RFC 9728 PRM discovery API."
+  default     = null
+  nullable    = true
+  description = "APIM resource name for the RFC 9728 PRM discovery API. Defaults to <mcp_server_name>-prm when null."
 }
 
 variable "prm_api_display_name" {
   type        = string
-  default     = "OAuth PRM Discovery"
-  description = "Display name for the RFC 9728 PRM discovery API in APIM."
+  default     = null
+  nullable    = true
+  description = "Display name for the RFC 9728 PRM discovery API in APIM. Defaults to '<mcp_server_display_name> OAuth PRM Discovery' when null."
 }
 
 variable "prm_api_path" {
   type        = string
-  default     = ""
-  description = "APIM URL suffix for the PRM discovery API. Leave empty for root /.well-known/oauth-protected-resource, or set a path-scoped RFC 9728 path such as .well-known/oauth-protected-resource/<mcp-path> when a root PRM API already exists."
+  default     = null
+  nullable    = true
+  description = "APIM URL suffix for the PRM discovery API. Defaults to .well-known/oauth-protected-resource/<mcp_server_path> when null so each MCP server has its own isolated PRM endpoint; set to \"\" to host at root /.well-known/oauth-protected-resource."
 
   validation {
-    condition     = !startswith(var.prm_api_path, "/") && !endswith(var.prm_api_path, "/")
+    condition     = var.prm_api_path == null ? true : (!startswith(var.prm_api_path, "/") && !endswith(var.prm_api_path, "/"))
     error_message = "prm_api_path must not start or end with '/'."
   }
 }
