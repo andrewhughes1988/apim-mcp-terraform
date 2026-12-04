@@ -1,0 +1,360 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Test Super Inventory API",
+    "version": "1.0.0",
+    "description": "Mock inventory management REST API exposed as an MCP server through Azure API Management."
+  },
+  "servers": [
+    {
+      "url": "https://mock.internal.local"
+    }
+  ],
+  "paths": {
+    "/items": {
+      "get": {
+        "operationId": "listInventoryItems",
+        "summary": "List inventory items",
+        "description": "List inventory items with optional category and stock availability filters.",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "description": "Filter items by product category (e.g. hardware, networking, storage).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "inStockOnly",
+            "in": "query",
+            "required": false,
+            "description": "When true, return only items with quantity > 0.",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of matching inventory items.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryListResponse"
+                },
+                "example": {
+                  "totalCount": 3,
+                  "items": [
+                    {
+                      "itemId": "inv-1001",
+                      "sku": "RACK-U42-PRO",
+                      "name": "42U Server Rack Cabinet",
+                      "category": "hardware",
+                      "quantity": 14,
+                      "reorderPoint": 5,
+                      "warehouse": "us-central-1",
+                      "updatedAt": "2026-12-01T15:30:00Z"
+                    },
+                    {
+                      "itemId": "inv-1002",
+                      "sku": "SW-100G-48P",
+                      "name": "48-Port 100GbE Core Switch",
+                      "category": "networking",
+                      "quantity": 6,
+                      "reorderPoint": 4,
+                      "warehouse": "us-east-2",
+                      "updatedAt": "2026-12-01T18:10:00Z"
+                    },
+                    {
+                      "itemId": "inv-1003",
+                      "sku": "NVME-U3-15TB",
+                      "name": "15.36TB Enterprise NVMe SSD",
+                      "category": "storage",
+                      "quantity": 0,
+                      "reorderPoint": 10,
+                      "warehouse": "us-central-1",
+                      "updatedAt": "2026-12-02T09:05:00Z"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createInventoryItem",
+        "summary": "Create inventory item",
+        "description": "Create a new inventory item record in the catalog.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInventoryItemRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Created inventory item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryItem"
+                },
+                "example": {
+                  "itemId": "inv-1004",
+                  "sku": "PDU-30A-24OUT",
+                  "name": "Metered 30A Rack PDU",
+                  "category": "hardware",
+                  "quantity": 25,
+                  "reorderPoint": 8,
+                  "warehouse": "us-central-1",
+                  "updatedAt": "2026-12-02T19:00:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/{itemId}": {
+      "get": {
+        "operationId": "getInventoryItem",
+        "summary": "Get inventory item",
+        "description": "Get detailed inventory information for a single item by ID.",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the inventory item (e.g. inv-1001).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Detailed inventory item record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventoryItem"
+                },
+                "example": {
+                  "itemId": "inv-1001",
+                  "sku": "RACK-U42-PRO",
+                  "name": "42U Server Rack Cabinet",
+                  "category": "hardware",
+                  "quantity": 14,
+                  "reorderPoint": 5,
+                  "warehouse": "us-central-1",
+                  "updatedAt": "2026-12-01T15:30:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/items/{itemId}/stock": {
+      "post": {
+        "operationId": "adjustInventoryStock",
+        "summary": "Adjust item stock",
+        "description": "Adjust the on-hand stock quantity for an inventory item by a positive or negative delta.",
+        "parameters": [
+          {
+            "name": "itemId",
+            "in": "path",
+            "required": true,
+            "description": "Unique identifier of the inventory item (e.g. inv-1001).",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustStockRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated inventory stock record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockAdjustmentResponse"
+                },
+                "example": {
+                  "itemId": "inv-1001",
+                  "previousQuantity": 14,
+                  "delta": -2,
+                  "newQuantity": 12,
+                  "reason": "Fulfilled rack deployment order #4821",
+                  "updatedAt": "2026-12-02T19:05:00Z"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "InventoryItem": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "sku",
+          "name",
+          "category",
+          "quantity",
+          "reorderPoint",
+          "warehouse",
+          "updatedAt"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string",
+            "description": "Unique item identifier."
+          },
+          "sku": {
+            "type": "string",
+            "description": "Stock keeping unit code."
+          },
+          "name": {
+            "type": "string",
+            "description": "Human-readable item name."
+          },
+          "category": {
+            "type": "string",
+            "description": "Product category."
+          },
+          "quantity": {
+            "type": "integer",
+            "description": "Current on-hand quantity."
+          },
+          "reorderPoint": {
+            "type": "integer",
+            "description": "Minimum stock threshold before reordering."
+          },
+          "warehouse": {
+            "type": "string",
+            "description": "Warehouse location code."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Last modification timestamp in ISO-8601 UTC."
+          }
+        }
+      },
+      "InventoryListResponse": {
+        "type": "object",
+        "required": ["totalCount", "items"],
+        "properties": {
+          "totalCount": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InventoryItem"
+            }
+          }
+        }
+      },
+      "CreateInventoryItemRequest": {
+        "type": "object",
+        "required": ["sku", "name", "category", "quantity", "warehouse"],
+        "properties": {
+          "sku": {
+            "type": "string",
+            "description": "Unique SKU code."
+          },
+          "name": {
+            "type": "string",
+            "description": "Display name of the item."
+          },
+          "category": {
+            "type": "string",
+            "description": "Product category."
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Initial stock quantity."
+          },
+          "reorderPoint": {
+            "type": "integer",
+            "minimum": 0,
+            "default": 5,
+            "description": "Minimum threshold before reorder."
+          },
+          "warehouse": {
+            "type": "string",
+            "description": "Warehouse location code."
+          }
+        }
+      },
+      "AdjustStockRequest": {
+        "type": "object",
+        "required": ["delta", "reason"],
+        "properties": {
+          "delta": {
+            "type": "integer",
+            "description": "Signed quantity change (positive to restock, negative to consume)."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Audit reason for the stock adjustment."
+          }
+        }
+      },
+      "StockAdjustmentResponse": {
+        "type": "object",
+        "required": [
+          "itemId",
+          "previousQuantity",
+          "delta",
+          "newQuantity",
+          "reason",
+          "updatedAt"
+        ],
+        "properties": {
+          "itemId": {
+            "type": "string"
+          },
+          "previousQuantity": {
+            "type": "integer"
+          },
+          "delta": {
+            "type": "integer"
+          },
+          "newQuantity": {
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}

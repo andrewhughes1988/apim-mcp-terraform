@@ -1,0 +1,30 @@
+<policies>
+    <inbound>
+        <return-response>
+            <set-status code="302" reason="Found" />
+            <set-header name="Location" exists-action="override">
+                <value>@{
+                    var query = context.Request.Url.Query;
+                    var parts = new System.Collections.Generic.List&lt;string&gt;();
+                    foreach (var kv in query) {
+                        if (!string.Equals(kv.Key, "resource", System.StringComparison.OrdinalIgnoreCase)) {
+                            foreach (var v in kv.Value) {
+                                parts.Add(kv.Key + "=" + v);
+                            }
+                        }
+                    }
+                    return "https://login.microsoftonline.com/${tenant_id}/oauth2/v2.0/authorize?" + string.Join("&amp;", parts);
+                }</value>
+            </set-header>
+        </return-response>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

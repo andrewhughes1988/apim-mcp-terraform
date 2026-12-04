@@ -1,0 +1,28 @@
+<policies>
+    <inbound>
+        <set-body>@{
+            var body = context.Request.Body.As&lt;string&gt;(preserveContent: true);
+            if (string.IsNullOrEmpty(body)) {
+                return body;
+            }
+            var parts = new System.Collections.Generic.List&lt;string&gt;();
+            foreach (var pair in body.Split('&amp;')) {
+                if (!pair.StartsWith("resource=", System.StringComparison.OrdinalIgnoreCase)) {
+                    parts.Add(pair);
+                }
+            }
+            return string.Join("&amp;", parts);
+        }</set-body>
+        <set-backend-service base-url="https://login.microsoftonline.com/${tenant_id}/oauth2/v2.0" />
+        <rewrite-uri template="/token" copy-unmatched-params="false" />
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

@@ -1,0 +1,36 @@
+<policies>
+    <inbound>
+        <base />
+        <return-response>
+            <set-status code="200" reason="OK" />
+            <set-header name="Content-Type" exists-action="override">
+                <value>application/json</value>
+            </set-header>
+            <set-body>{
+  "issuer": "${authorization_server_url}",
+  "authorization_endpoint": "${authorization_server_url}/authorize",
+  "token_endpoint": "${authorization_server_url}/token",
+  "jwks_uri": "https://login.microsoftonline.com/${tenant_id}/discovery/v2.0/keys",
+  "response_types_supported": ["code"],
+  "grant_types_supported": ["authorization_code", "refresh_token"],
+  "token_endpoint_auth_methods_supported": ["none"],
+  "code_challenge_methods_supported": ["S256"],
+  "scopes_supported": [
+    "${scope_uri}",
+    "openid",
+    "profile",
+    "offline_access"
+  ]
+}</set-body>
+        </return-response>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

@@ -1,0 +1,23 @@
+resource_group_name = "rg-apim-mcp"
+apim_name           = "my-apim-instance"
+
+# Optional overrides:
+# api_app_display_name     = "apim-mcp-test-api"
+# api_app_id_uri           = "api://mcp.example.com"
+# scope_name               = "MCP.Access"
+# client_app_display_name  = "apim-mcp-copilot-client"
+# rest_api_name            = "test-inventory-api"
+# rest_api_display_name    = "Test Inventory API"
+# api_url_suffix           = "inventory"
+# mcp_server_name          = "test-inventory-mcp"
+# mcp_server_display_name  = "Test Inventory MCP Server"
+# mcp_server_path          = "test-inventory-mcp"
+# prm_api_name             = "oauth-prm-discovery"
+# prm_api_display_name     = "OAuth PRM Discovery"
+
+# Set when the APIM instance already has a root ("") PRM API (RFC 9728 §3.1 path-insertion):
+# prm_api_path             = ".well-known/oauth-protected-resource/test-inventory-mcp"
+
+# Set to true to enable the APIM RFC 8414 PKCE + RFC 8707 resource-stripping shim for Antigravity
+# (breaks VS Code's automatic login.microsoftonline.com detection):
+# enable_pkce_metadata_shim = true
