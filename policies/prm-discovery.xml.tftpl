@@ -6,6 +6,32 @@
             <set-header name="Content-Type" exists-action="override">
                 <value>application/json</value>
             </set-header>
+%{ if enable_pkce_metadata_shim && length(direct_entra_user_agent_patterns) > 0 ~}
+            <set-header name="Vary" exists-action="override">
+                <value>User-Agent</value>
+            </set-header>
+            <set-body>@{
+                var ua = context.Request.Headers.GetValueOrDefault("User-Agent", "");
+                var patterns = new string[] {
+%{ for p in direct_entra_user_agent_patterns ~}
+                    ${replace(replace(replace(jsonencode(p), "&", "&amp;"), "<", "&lt;"), ">", "&gt;")},
+%{ endfor ~}
+                };
+                var useDirectEntra = false;
+                if (ua.IndexOf("antigravity", System.StringComparison.OrdinalIgnoreCase) &lt; 0 &amp;&amp; ua.IndexOf("claude", System.StringComparison.OrdinalIgnoreCase) &lt; 0) {
+                    foreach (var p in patterns) {
+                        if (!string.IsNullOrEmpty(p) &amp;&amp; ua.IndexOf(p, System.StringComparison.OrdinalIgnoreCase) &gt;= 0) {
+                            useDirectEntra = true;
+                            break;
+                        }
+                    }
+                }
+                var authServer = useDirectEntra
+                    ? "${entra_authorization_server_url}"
+                    : "${authorization_server_url}";
+                return "{\n  \"resource\": \"${mcp_server_url}\",\n  \"authorization_servers\": [\n    \"" + authServer + "\"\n  ],\n  \"scopes_supported\": [\n    \"${scope_uri}\"\n  ],\n  \"bearer_methods_supported\": [\"header\"]\n}";
+            }</set-body>
+%{ else ~}
             <set-body>{
   "resource": "${mcp_server_url}",
   "authorization_servers": [
@@ -16,6 +42,7 @@
   ],
   "bearer_methods_supported": ["header"]
 }</set-body>
+%{ endif ~}
         </return-response>
     </inbound>
     <backend>

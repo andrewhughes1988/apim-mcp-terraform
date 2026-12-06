@@ -27,6 +27,8 @@ apim_name           = "my-apim-instance"
 # prm_api_display_name     = "OAuth PRM Discovery"
 # prm_api_path             = ""
 
-# Set to true to enable the APIM RFC 8414 PKCE + RFC 8707 resource-stripping shim for Antigravity
-# (breaks VS Code's automatic login.microsoftonline.com detection):
-# enable_pkce_metadata_shim = true
+# Set to true to enable the APIM RFC 8414 PKCE + RFC 8707 resource-stripping shim for Antigravity.
+# Clients matching direct_entra_user_agent_patterns (VS Code by default) still receive direct Entra ID
+# in PRM discovery while all other clients default to the APIM PKCE shim:
+# enable_pkce_metadata_shim        = true
+# direct_entra_user_agent_patterns = ["vscode", "visual studio code", " code/", "code - oss", "code-oss"]

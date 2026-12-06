@@ -8,6 +8,42 @@ variable "apim_name" {
   description = "Name of the existing Azure API Management instance."
 }
 
+variable "create_resource_group" {
+  type        = bool
+  default     = false
+  description = "When true, create the Azure resource group specified by resource_group_name."
+}
+
+variable "create_apim" {
+  type        = bool
+  default     = false
+  description = "When true, create the Azure API Management instance instead of looking up an existing one."
+}
+
+variable "location" {
+  type        = string
+  default     = "centralus"
+  description = "Azure region used when creating the resource group and/or APIM instance."
+}
+
+variable "apim_sku_name" {
+  type        = string
+  default     = "Developer_1"
+  description = "SKU name for the APIM instance when create_apim is true (e.g. Developer_1, BasicV2_1, StandardV2_1)."
+}
+
+variable "apim_publisher_name" {
+  type        = string
+  default     = "netsysprep"
+  description = "Publisher name for the APIM instance when create_apim is true."
+}
+
+variable "apim_publisher_email" {
+  type        = string
+  default     = "admin@example.com"
+  description = "Publisher email for the APIM instance when create_apim is true."
+}
+
 variable "api_app_display_name" {
   type        = string
   default     = "apim-mcp-test-api"
@@ -70,6 +106,7 @@ variable "public_client_redirect_uris" {
   default = [
     "http://localhost/callback",
     "http://localhost",
+    "http://127.0.0.1/callback",
     "http://127.0.0.1",
     "http://127.0.0.1/",
     "https://vscode.dev/redirect",
@@ -159,5 +196,72 @@ variable "apim_mcp_api_version" {
 variable "enable_pkce_metadata_shim" {
   type        = bool
   default     = false
-  description = "When true, host an APIM RFC 8414 Authorization Server Metadata shim that advertises code_challenge_methods_supported = [\"S256\"] for Entra ID so strict OAuth 2.1 clients like Antigravity can authenticate. Note: breaks VS Code's automatic login.microsoftonline.com detection."
+  description = "When true, host an APIM RFC 8414 Authorization Server Metadata shim that advertises code_challenge_methods_supported = [\"S256\"] for Entra ID so strict OAuth 2.1 clients like Antigravity can authenticate. Clients matching direct_entra_user_agent_patterns (VS Code by default) still receive direct Entra ID in PRM discovery while all other clients default to the APIM PKCE shim."
+}
+
+variable "direct_entra_user_agent_patterns" {
+  type        = list(string)
+  default     = ["vscode", "visual studio code", " code/", "code - oss", "code-oss"]
+  description = "Case-insensitive User-Agent substrings that receive the direct Entra ID authorization_server URL in PRM discovery when enable_pkce_metadata_shim is true. Non-matching clients default to the APIM PKCE shim. Set to [] to always return the shim."
+}
+
+variable "create_foundry" {
+  type        = bool
+  default     = false
+  description = "When true, create an Azure AI Foundry (AIServices) account and Claude Haiku deployment for testing Claude Code in third-party Foundry mode."
+}
+
+variable "foundry_account_name" {
+  type        = string
+  default     = "netsysprep-apim-mcp-foundry"
+  description = "Globally unique name (and custom subdomain) for the Azure AI Foundry AIServices account."
+}
+
+variable "foundry_location" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Azure region for the Foundry account. Defaults to var.location when null."
+}
+
+variable "foundry_haiku_deployment_name" {
+  type        = string
+  default     = "claude-haiku-5-5"
+  description = "Deployment name for Claude Haiku in Azure AI Foundry."
+}
+
+variable "foundry_haiku_model_name" {
+  type        = string
+  default     = "claude-haiku-5-5"
+  description = "Anthropic model name in Azure AI Foundry."
+}
+
+variable "foundry_haiku_model_version" {
+  type        = string
+  default     = "2"
+  description = "Anthropic model version in Azure AI Foundry."
+}
+
+variable "foundry_haiku_capacity" {
+  type        = number
+  default     = 10
+  description = "GlobalStandard capacity for the Claude Haiku deployment."
+}
+
+variable "foundry_organization_industry" {
+  type        = string
+  default     = "technology"
+  description = "Industry sent in modelProviderData for Anthropic deployments in Azure AI Foundry."
+}
+
+variable "foundry_organization_name" {
+  type        = string
+  default     = "netsysprep"
+  description = "Organization name sent in modelProviderData for Anthropic deployments in Azure AI Foundry."
+}
+
+variable "foundry_organization_country_code" {
+  type        = string
+  default     = "US"
+  description = "ISO-3166 alpha-2 country code sent in modelProviderData for Anthropic deployments in Azure AI Foundry."
 }

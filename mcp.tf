@@ -1,7 +1,7 @@
 resource "azapi_resource" "mcp_server" {
   type      = "Microsoft.ApiManagement/service/apis@${var.apim_mcp_api_version}"
   name      = var.mcp_server_name
-  parent_id = data.azurerm_api_management.existing.id
+  parent_id = local.apim_id
 
   body = {
     properties = {

@@ -1,0 +1,56 @@
+<policies>
+    <inbound>
+        <base />
+        <return-response>
+            <set-status code="201" reason="Created" />
+            <set-header name="Content-Type" exists-action="override">
+                <value>application/json</value>
+            </set-header>
+            <set-header name="Cache-Control" exists-action="override">
+                <value>no-store</value>
+            </set-header>
+            <set-header name="Pragma" exists-action="override">
+                <value>no-cache</value>
+            </set-header>
+            <set-body>@{
+                Newtonsoft.Json.Linq.JObject req = null;
+                try {
+                    var raw = context.Request.Body.As&lt;string&gt;(preserveContent: true);
+                    if (!string.IsNullOrWhiteSpace(raw)) {
+                        req = Newtonsoft.Json.Linq.JObject.Parse(raw);
+                    }
+                } catch {
+                    req = null;
+                }
+
+                var resp = new Newtonsoft.Json.Linq.JObject();
+                resp["client_id"] = "${client_app_id}";
+                resp["client_id_issued_at"] = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                resp["client_name"] = (req != null &amp;&amp; req["client_name"] != null)
+                    ? req["client_name"]
+                    : "MCP Client";
+                resp["redirect_uris"] = (req != null &amp;&amp; req["redirect_uris"] != null)
+                    ? req["redirect_uris"]
+                    : new Newtonsoft.Json.Linq.JArray("http://localhost/callback", "http://127.0.0.1", "https://vscode.dev/redirect");
+                resp["grant_types"] = (req != null &amp;&amp; req["grant_types"] != null)
+                    ? req["grant_types"]
+                    : new Newtonsoft.Json.Linq.JArray("authorization_code", "refresh_token");
+                resp["response_types"] = (req != null &amp;&amp; req["response_types"] != null)
+                    ? req["response_types"]
+                    : new Newtonsoft.Json.Linq.JArray("code");
+                resp["token_endpoint_auth_method"] = "none";
+
+                return resp.ToString(Newtonsoft.Json.Formatting.None);
+            }</set-body>
+        </return-response>
+    </inbound>
+    <backend>
+        <base />
+    </backend>
+    <outbound>
+        <base />
+    </outbound>
+    <on-error>
+        <base />
+    </on-error>
+</policies>

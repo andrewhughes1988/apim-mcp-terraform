@@ -5,8 +5,8 @@ moved {
 
 resource "azurerm_api_management_api" "rest_api" {
   name                  = var.rest_api_name
-  resource_group_name   = data.azurerm_api_management.existing.resource_group_name
-  api_management_name   = data.azurerm_api_management.existing.name
+  resource_group_name   = local.apim_resource_group_name
+  api_management_name   = local.apim_name
   revision              = "1"
   display_name          = var.rest_api_display_name
   path                  = var.api_url_suffix
@@ -29,8 +29,8 @@ resource "azurerm_api_management_api_policy" "rest_api" {
   count = local.rest_api_policy_full_path != null ? 1 : 0
 
   api_name            = azurerm_api_management_api.rest_api.name
-  api_management_name = data.azurerm_api_management.existing.name
-  resource_group_name = data.azurerm_api_management.existing.resource_group_name
+  api_management_name = local.apim_name
+  resource_group_name = local.apim_resource_group_name
 
   xml_content = file(local.rest_api_policy_full_path)
 }

@@ -16,7 +16,7 @@ Terraform configuration implementing [apim_mcp_server_with_entra_id_oauth_2_1_se
   - By default, provisions a path-scoped RFC 9728 §3.1 PRM API per MCP server at `/.well-known/oauth-protected-resource/<mcp_server_path>/mcp` (named `<mcp_server_name>-prm`), allowing multiple MCP servers to coexist on the same APIM instance without path collisions. Set `prm_api_path = ""` to host at root `/.well-known/oauth-protected-resource`.
 - **Optional Antigravity Compatibility Shim (`enable_pkce_metadata_shim`, `prm.tf`)**:
   - When `enable_pkce_metadata_shim = true`, APIM hosts an RFC 8414 Authorization Server Metadata endpoint advertising `"code_challenge_methods_supported": ["S256"]` plus `/authorize` and `/token` proxies that strip RFC 8707 `resource=` parameters before forwarding to Microsoft Entra ID.
-  - Tradeoff: works with Antigravity and GitHub Copilot CLI, but breaks VS Code's automatic `login.microsoftonline.com` detection.
+  - VS Code continues to work via fuzzy `User-Agent` matching in PRM discovery (`direct_entra_user_agent_patterns`, defaulting to `["vscode", "visual studio code", " code/", "code - oss", "code-oss"]`) which returns direct Entra ID (`login.microsoftonline.com`), while Antigravity, Claude Code, and all other non-matching clients default to the APIM PKCE shim.
 
 ## Usage
 
