@@ -37,10 +37,28 @@ resource "azuread_service_principal" "mcp_api" {
 resource "azuread_application" "mcp_client" {
   display_name                   = var.client_app_display_name
   sign_in_audience               = "AzureADMyOrg"
-  fallback_public_client_enabled = false
+  fallback_public_client_enabled = true
 
   public_client {
     redirect_uris = local.public_client_redirect_uris
+  }
+
+  required_resource_access {
+    resource_app_id = "7d312290-28c8-473c-a0ed-8e53749b6d6d"
+
+    resource_access {
+      id   = "5f1e8914-a52b-429f-9324-91b92b81adaf"
+      type = "Scope"
+    }
+  }
+
+  required_resource_access {
+    resource_app_id = "18a66f5f-dbdf-4c17-9dd7-1634712a9cbe"
+
+    resource_access {
+      id   = "1a7925b5-f871-417a-9b8b-303f9f29fa10"
+      type = "Scope"
+    }
   }
 }
 

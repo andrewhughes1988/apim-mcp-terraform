@@ -1,7 +1,7 @@
 resource "azapi_resource" "mcp_server" {
   type      = "Microsoft.ApiManagement/service/apis@${var.apim_mcp_api_version}"
   name      = var.mcp_server_name
-  parent_id = data.azurerm_api_management.existing.id
+  parent_id = local.apim_id
 
   body = {
     properties = {
@@ -25,12 +25,12 @@ resource "azapi_resource" "mcp_tools" {
     properties = {
       displayName = each.value.display_name
       description = each.value.description
-      operationId = "/apis/${azurerm_api_management_api.inventory.name}/operations/${each.value.operation_id}"
+      operationId = "/apis/${azurerm_api_management_api.rest_api.name}/operations/${each.value.operation_id}"
     }
   }
 
   locks      = [azapi_resource.mcp_server.id]
-  depends_on = [azurerm_api_management_api.inventory]
+  depends_on = [azurerm_api_management_api.rest_api]
 }
 
 resource "azapi_resource" "mcp_policy" {

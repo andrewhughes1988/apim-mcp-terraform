@@ -1,24 +1,36 @@
-resource "azurerm_api_management_api" "inventory" {
+moved {
+  from = azurerm_api_management_api.inventory
+  to   = azurerm_api_management_api.rest_api
+}
+
+resource "azurerm_api_management_api" "rest_api" {
   name                  = var.rest_api_name
-  resource_group_name   = data.azurerm_api_management.existing.resource_group_name
-  api_management_name   = data.azurerm_api_management.existing.name
+  resource_group_name   = local.apim_resource_group_name
+  api_management_name   = local.apim_name
   revision              = "1"
   display_name          = var.rest_api_display_name
   path                  = var.api_url_suffix
-  service_url           = "https://mock.internal.local"
+  service_url           = local.backend_service_url
   protocols             = ["https"]
   subscription_required = false
 
   import {
-    content_format = "openapi+json"
-    content_value  = file("${path.module}/openapi/inventory-api.json")
+    content_format = local.openapi_content_format
+    content_value  = local.openapi_raw
   }
 }
 
-resource "azurerm_api_management_api_policy" "inventory_mock" {
-  api_name            = azurerm_api_management_api.inventory.name
-  api_management_name = data.azurerm_api_management.existing.name
-  resource_group_name = data.azurerm_api_management.existing.resource_group_name
+moved {
+  from = azurerm_api_management_api_policy.inventory_mock
+  to   = azurerm_api_management_api_policy.rest_api[0]
+}
 
-  xml_content = file("${path.module}/policies/rest-api-mock.xml")
+resource "azurerm_api_management_api_policy" "rest_api" {
+  count = local.rest_api_policy_full_path != null ? 1 : 0
+
+  api_name            = azurerm_api_management_api.rest_api.name
+  api_management_name = local.apim_name
+  resource_group_name = local.apim_resource_group_name
+
+  xml_content = file(local.rest_api_policy_full_path)
 }
